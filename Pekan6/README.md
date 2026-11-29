@@ -44,7 +44,7 @@ src/
 
 | Kategori          | Contoh                        | Kapan dipakai              |
 | ----------------- | ----------------------------- | -------------------------- |
-| `dependencies`    | `react`, `react-dom`, `formik`, `yup` | ikut dikirim ke produksi   |
+| `dependencies`    | `react`, `react-dom`, `formik`, `yup`, `date-fns` | ikut dikirim ke produksi   |
 | `devDependencies` | `vite`, `typescript`, `eslint`| hanya saat pengembangan    |
 
 Versi memakai **semantic versioning** `major.minor.patch`:
@@ -74,6 +74,14 @@ const formik = useFormik<TaskInput>({
 - `getFieldProps(name)` mengisi `value`, `onChange`, dan `onBlur`.
 - `touched` + `errors` dipakai menampilkan pesan error dan class `input-error`.
 - `isSubmitting` menonaktifkan tombol saat submit.
+
+Tanggal diformat dengan **date-fns** memakai locale Indonesia (`id`), termasuk tanggal hari ini:
+
+```ts
+format(new Date(), 'EEEE, d MMMM yyyy', { locale: id }) // Minggu, 29 November 2026
+```
+
+Tenggat pada kartu tugas juga menampilkan sisa waktu relatif memakai `formatDistanceStrict`, misalnya **"3 hari lagi"** atau **"2 jam lagi"**. Tenggat dihitung sampai akhir hari, dan tugas selesai tidak menampilkan hitungan ini.
 
 ## TypeScript
 

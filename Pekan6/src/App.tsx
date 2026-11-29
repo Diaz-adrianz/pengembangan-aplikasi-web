@@ -1,3 +1,5 @@
+import { differenceInCalendarDays, endOfDay, format, formatDistanceStrict, isAfter, parseISO } from 'date-fns';
+import { id as localeId } from 'date-fns/locale';
 import { useFormik } from 'formik';
 import { useEffect, useState } from 'react';
 import { loadTasks, saveTasks } from './storage';
@@ -16,13 +18,20 @@ import { taskSchema } from './validation';
 const EMPTY_FORM: TaskInput = { title: '', course: '', deadline: '' };
 
 const formatDeadline = (value: string): string =>
-	value
-		? new Date(`${value}T00:00:00`).toLocaleDateString('id-ID', {
-				day: 'numeric',
-				month: 'long',
-				year: 'numeric',
-			})
-		: 'Tanpa tenggat';
+	value ? format(new Date(`${value}T00:00:00`), 'd MMMM yyyy', { locale: localeId }) : 'Tanpa tenggat';
+
+const formatRelative = (value: string): string => {
+	const deadline = parseISO(value);
+	const now = new Date();
+	const days = differenceInCalendarDays(deadline, now);
+
+	if (days > 0) return `${days} hari lagi`;
+	if (days < 0) return `${Math.abs(days)} hari yang lalu`;
+
+	const end = endOfDay(deadline);
+	const distance = formatDistanceStrict(end, now, { locale: localeId });
+	return `${distance} ${isAfter(end, now) ? 'lagi' : 'yang lalu'}`;
+};
 
 function App() {
 	const [tasks, setTasks] = useState<Task[]>(loadTasks);
@@ -31,6 +40,7 @@ function App() {
 
 	const appName = import.meta.env.VITE_APP_NAME || 'Tugas Kuliah';
 	const appVersion = import.meta.env.VITE_APP_VERSION || '0.0.0';
+	const today = format(new Date(), 'EEEE, d MMMM yyyy', { locale: localeId });
 
 	const formik = useFormik<TaskInput>({
 		initialValues: EMPTY_FORM,
@@ -110,7 +120,7 @@ function App() {
 			<main className="mx-auto w-full max-w-4xl px-4 py-8">
 				<section className="mb-6">
 					<h1 className="text-3xl font-bold">Manajemen Tugas Kuliah</h1>
-					<p className="text-base-content/70 mt-1">Data tersimpan di localStorage browser kamu.</p>
+					<p className="text-sm text-base-content/60 mt-1">Hari ini: {today}</p>
 				</section>
 
 				<section className="grid grid-cols-3 gap-3 mb-6">
@@ -208,7 +218,9 @@ function App() {
 										/>
 										<div className="flex-1 min-w-0">
 											<div className="flex flex-wrap items-center gap-2">
-												<h3 className={`font-semibold break-words ${isDone(task) ? 'line-through opacity-60' : ''}`}>
+												<h3
+													className={`font-semibold wrap-break-word ${isDone(task) ? 'line-through opacity-60' : ''}`}
+												>
 													{task.title}
 												</h3>
 												<span className={`badge badge-sm ${isDone(task) ? 'badge-success' : 'badge-warning'}`}>
@@ -218,6 +230,9 @@ function App() {
 											</div>
 											<p className="text-sm text-base-content/70 mt-1">
 												{task.course || 'Tanpa mata kuliah'} · {formatDeadline(task.deadline)}
+												{!isDone(task) && task.deadline && (
+													<span className="text-primary font-medium"> · {formatRelative(task.deadline)}</span>
+												)}
 											</p>
 										</div>
 										<div className="flex gap-1">
@@ -241,7 +256,7 @@ function App() {
 						<article className="collapse collapse-arrow bg-base-100 border border-base-300">
 							<input type="checkbox" />
 							<h3 className="collapse-title font-semibold">Git dan GitHub</h3>
-							<div className="collapse-content text-sm space-y-2">
+							<div className="collapse-content text-sm text-base-content/70 space-y-2">
 								<p>
 									Git menyimpan riwayat perubahan lewat commit. Branch dipakai untuk mengerjakan fitur terpisah, lalu
 									digabung dengan merge. Bila dua branch mengubah baris yang sama, muncul merge conflict yang
@@ -257,15 +272,20 @@ function App() {
 						<article className="collapse collapse-arrow bg-base-100 border border-base-300">
 							<input type="checkbox" />
 							<h3 className="collapse-title font-semibold">npm dan package.json</h3>
-							<div className="collapse-content text-sm space-y-2">
+							<div className="collapse-content text-sm text-base-content/70 space-y-2">
 								<p>
 									npm mengelola package. <code>dependencies</code> dipakai saat aplikasi berjalan (react, react-dom,
-									formik, yup), sedangkan <code>devDependencies</code> hanya untuk pengembangan (vite, typescript,
-									eslint, tailwindcss).
+									formik, yup, date-fns), sedangkan <code>devDependencies</code> hanya untuk pengembangan (vite,
+									typescript, eslint, tailwindcss).
 								</p>
 								<p>
 									Formik menangani state form lewat hook <code>useFormik</code>, sedangkan Yup memvalidasi nilai form
 									dengan schema: judul wajib diisi dan maksimal {MAX_TITLE_LENGTH} karakter.
+								</p>
+								<p>
+									Tanggal diformat dengan <code>date-fns</code> memakai locale <code>id</code>, misalnya hari ini:{' '}
+									{today}. Sisa waktu tenggat memakai <code>formatDistanceStrict</code> dengan akhiran &quot;lagi&quot;
+									atau &quot;yang lalu&quot;.
 								</p>
 								<p>
 									Versi mengikuti semantic versioning <code>major.minor.patch</code>. Tanda <code>^</code> mengizinkan
@@ -278,7 +298,7 @@ function App() {
 						<article className="collapse collapse-arrow bg-base-100 border border-base-300">
 							<input type="checkbox" />
 							<h3 className="collapse-title font-semibold">TypeScript</h3>
-							<div className="collapse-content text-sm space-y-2">
+							<div className="collapse-content text-sm text-base-content/70 space-y-2">
 								<p>
 									TypeScript menambahkan tipe statis di atas JavaScript. Proyek ini memakai primitive types (string,
 									number, boolean), array <code>Task[]</code>, interface <code>Task</code>, type alias dan union{' '}
@@ -294,7 +314,7 @@ function App() {
 						<article className="collapse collapse-arrow bg-base-100 border border-base-300">
 							<input type="checkbox" />
 							<h3 className="collapse-title font-semibold">Vite</h3>
-							<div className="collapse-content text-sm space-y-2">
+							<div className="collapse-content text-sm text-base-content/70 space-y-2">
 								<p>
 									Vite menyediakan dev server cepat dengan HMR (perubahan langsung tampil tanpa reload penuh). Saat{' '}
 									<code>npm run build</code>, Vite membundel dan meminimalkan kode ke folder <code>dist</code> yang siap
@@ -307,7 +327,7 @@ function App() {
 						<article className="collapse collapse-arrow bg-base-100 border border-base-300">
 							<input type="checkbox" />
 							<h3 className="collapse-title font-semibold">Environment Variables</h3>
-							<div className="collapse-content text-sm space-y-2">
+							<div className="collapse-content text-sm text-base-content/70 space-y-2">
 								<p>
 									Konfigurasi non-rahasia seperti nama dan versi aplikasi disimpan di <code>.env</code>, lalu diakses
 									lewat <code>import.meta.env</code>. Hanya variabel berawalan <code>VITE_</code> yang ikut ke browser.
@@ -323,7 +343,7 @@ function App() {
 						<article className="collapse collapse-arrow bg-base-100 border border-base-300">
 							<input type="checkbox" />
 							<h3 className="collapse-title font-semibold">Peran compiler, transpiler, dan bundler</h3>
-							<div className="collapse-content text-sm space-y-2">
+							<div className="collapse-content text-sm text-base-content/70 space-y-2">
 								<p>
 									<strong>Compiler</strong> (TypeScript) memeriksa tipe dan melaporkan error sebelum kode dijalankan.{' '}
 									<strong>Transpiler</strong> (esbuild di Vite) mengubah TypeScript/JSX menjadi JavaScript yang dipahami

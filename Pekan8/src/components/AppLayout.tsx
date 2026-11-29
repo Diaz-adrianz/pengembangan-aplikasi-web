@@ -58,7 +58,7 @@ export default function AppLayout() {
 
 			<footer className="footer footer-center bg-base-100 p-6 text-sm">
 				<aside>
-					<p>Diaz Adriansyah · 1247050083 · Meal Catalog</p>
+					<p>Diaz Adriansyah · 1247050083 · Resep Dahar</p>
 					<p>Data dari TheMealDB</p>
 				</aside>
 			</footer>

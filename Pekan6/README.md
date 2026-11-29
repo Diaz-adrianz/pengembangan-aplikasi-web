@@ -2,8 +2,8 @@
 
 Aplikasi web sederhana untuk mencatat tugas kuliah. Dibuat dengan **React + TypeScript + Vite**, styling **daisyUI**, form **Formik + Yup**, dan penyimpanan data di **localStorage** browser.
 
-- Website: `https://<domain-kamu>/pekan6/`
-- Repository: `https://github.com/<username>/<repo>`
+- Website: `https://paw.adrianz.me/pekan6/`
+- Repository: `https://github.com/Diaz-adrianz/pengembangan-aplikasi-web/tree/main/Pekan6`
 
 ## Fitur
 
@@ -42,10 +42,10 @@ src/
 
 ## npm dan package.json
 
-| Kategori          | Contoh                        | Kapan dipakai              |
-| ----------------- | ----------------------------- | -------------------------- |
-| `dependencies`    | `react`, `react-dom`, `formik`, `yup`, `date-fns`, `react-day-picker` | ikut dikirim ke produksi   |
-| `devDependencies` | `vite`, `typescript`, `eslint`| hanya saat pengembangan    |
+| Kategori          | Contoh                                                                | Kapan dipakai            |
+| ----------------- | --------------------------------------------------------------------- | ------------------------ |
+| `dependencies`    | `react`, `react-dom`, `formik`, `yup`, `date-fns`, `react-day-picker` | ikut dikirim ke produksi |
+| `devDependencies` | `vite`, `typescript`, `eslint`                                        | hanya saat pengembangan  |
 
 Versi memakai **semantic versioning** `major.minor.patch`:
 
@@ -61,12 +61,12 @@ Form dikelola dengan hook `useFormik` (bukan komponen `<Formik>`), lalu divalida
 
 ```ts
 const formik = useFormik<TaskInput>({
-  initialValues: EMPTY_FORM,
-  validationSchema: taskSchema,
-  onSubmit: (values, helpers) => {
-    // simpan ke localStorage
-    helpers.resetForm();
-  },
+	initialValues: EMPTY_FORM,
+	validationSchema: taskSchema,
+	onSubmit: (values, helpers) => {
+		// simpan ke localStorage
+		helpers.resetForm();
+	},
 });
 ```
 
@@ -78,7 +78,7 @@ const formik = useFormik<TaskInput>({
 Tanggal diformat dengan **date-fns** memakai locale Indonesia (`id`), termasuk tanggal hari ini:
 
 ```ts
-format(new Date(), 'EEEE, d MMMM yyyy', { locale: id }) // Minggu, 29 November 2026
+format(new Date(), 'EEEE, d MMMM yyyy', { locale: id }); // Minggu, 29 November 2026
 ```
 
 Tenggat pada kartu tugas juga menampilkan sisa waktu relatif memakai `formatDistanceStrict`, misalnya **"3 hari lagi"** atau **"2 jam lagi"**. Tenggat dihitung sampai akhir hari, dan tugas selesai tidak menampilkan hitungan ini.
@@ -89,13 +89,13 @@ Input tenggat memakai **react-day-picker** (`DayPicker`) dengan class `react-day
 
 Contoh penerapan di kode:
 
-| Konsep                  | Lokasi                                             |
-| ----------------------- | -------------------------------------------------- |
+| Konsep                  | Lokasi                                                           |
+| ----------------------- | ---------------------------------------------------------------- |
 | Primitive types         | `MAX_TITLE_LENGTH: number`, `today: string`, `isDone(): boolean` |
-| Array                   | `Task[]`, `tasks.filter(...)`                      |
-| Interface               | `interface Task`                                   |
-| Type alias + union type | `type TaskStatus = 'belum' \| 'selesai'`            |
-| Generics sederhana      | `updateItem<T extends { id: number }>(...)`         |
+| Array                   | `Task[]`, `tasks.filter(...)`                                    |
+| Interface               | `interface Task`                                                 |
+| Type alias + union type | `type TaskStatus = 'belum' \| 'selesai'`                         |
+| Generics sederhana      | `updateItem<T extends { id: number }>(...)`                      |
 
 `tsc -b` melakukan pemeriksaan tipe. Jika ada error tipe, `npm run build` berhenti sebelum bundling.
 
@@ -169,3 +169,4 @@ Checklist bukti untuk pengumpulan:
 ## Deploy
 
 Build statis ke `dist/`, lalu sajikan di sub-path `/pekan6/`. Repo ini menyertakan `Dockerfile` (build dengan Node, serve dengan nginx) dan diproxy oleh `nginx.conf` di root project.
+

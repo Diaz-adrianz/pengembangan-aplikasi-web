@@ -1,5 +1,10 @@
 import { Calendar, type View } from 'react-big-calendar';
+import dragAndDropImport from 'react-big-calendar/lib/addons/dragAndDrop';
+import type { EventInteractionArgs } from 'react-big-calendar/lib/addons/dragAndDrop';
 import { localizer } from '../utils/date';
+
+const withDragAndDrop = ((dragAndDropImport as unknown as { default?: typeof dragAndDropImport }).default ??
+	dragAndDropImport) as typeof dragAndDropImport;
 import type { CalendarEvent, Kategori, Kegiatan } from '../utils/types';
 import CalendarToolbar from './CalendarToolbar';
 
@@ -11,7 +16,10 @@ interface KegiatanCalendarProps {
 	onViewChange: (view: View) => void;
 	onSelectEvent: (kegiatan: Kegiatan) => void;
 	onSelectSlot: (date: Date) => void;
+	onEventChange: (id: number, start: Date, end: Date) => void;
 }
+
+const DraggableCalendar = withDragAndDrop<CalendarEvent>(Calendar);
 
 const WARNA: Record<Kategori, { backgroundColor: string; color: string }> = {
 	kuliah: { backgroundColor: '#2563eb', color: '#fff' },
@@ -29,10 +37,15 @@ export default function KegiatanCalendar({
 	onViewChange,
 	onSelectEvent,
 	onSelectSlot,
+	onEventChange,
 }: KegiatanCalendarProps) {
+	function handleChange({ event, start, end }: EventInteractionArgs<CalendarEvent>) {
+		onEventChange(event.id, start as Date, end as Date);
+	}
+
 	return (
 		<div className="rbc-custom rounded-box">
-			<Calendar<CalendarEvent>
+			<DraggableCalendar
 				localizer={localizer}
 				events={events}
 				date={date}
@@ -42,6 +55,9 @@ export default function KegiatanCalendar({
 				endAccessor="end"
 				selectable
 				popup
+				resizable
+				onEventDrop={handleChange}
+				onEventResize={handleChange}
 				components={{ toolbar: CalendarToolbar }}
 				onNavigate={(nextDate, nextView) => {
 					onDateChange(nextDate);

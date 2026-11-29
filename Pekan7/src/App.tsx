@@ -7,7 +7,7 @@ import KegiatanCalendar from './components/KegiatanCalendar';
 import KegiatanList from './components/KegiatanList';
 import KegiatanModal from './components/KegiatanModal';
 import StatCard from './components/StatCard';
-import { formatHariIni } from './utils/date';
+import { formatHariIni, toDateTimeInput } from './utils/date';
 import { loadKegiatan, saveKegiatan } from './utils/storage';
 import type { CalendarEvent, FilterStatus, Kegiatan, KegiatanInput } from './utils/types';
 
@@ -79,6 +79,16 @@ export default function App() {
 		setView('day');
 	}
 
+	function handleEventChange(id: number, start: Date, end: Date) {
+		setKegiatan((prev) =>
+			prev.map((item) =>
+				item.id === id
+					? { ...item, start: toDateTimeInput(start), end: toDateTimeInput(end) }
+					: item,
+			),
+		);
+	}
+
 	return (
 		<div className="min-h-svh bg-base-200">
 			<AppHeader appName={APP_NAME} studentName={STUDENT_NAME} nim={NIM} onNew={() => openCreate()} />
@@ -119,6 +129,7 @@ export default function App() {
 							onViewChange={setView}
 							onSelectEvent={openEdit}
 							onSelectSlot={openCreate}
+							onEventChange={handleEventChange}
 						/>
 					</section>
 

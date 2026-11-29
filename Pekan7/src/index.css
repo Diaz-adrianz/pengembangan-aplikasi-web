@@ -37,6 +37,7 @@
 }
 
 .rbc-custom .rbc-event {
+	cursor: grab;
 	border: 0;
 	border-radius: var(--radius-field);
 	font-size: 0.7rem;

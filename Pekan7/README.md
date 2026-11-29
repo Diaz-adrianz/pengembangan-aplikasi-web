@@ -7,6 +7,7 @@ Nama: Diaz Adriansyah · NIM: 1247050083
 ## Fitur
 
 - Kalender bulan/minggu/hari (`react-big-calendar`) dengan localizer bahasa Indonesia (`date-fns`).
+- Kartu kegiatan bisa di-drag ke tanggal/jam lain; waktu mulai dan selesai otomatis diperbarui. Juga bisa di-resize di view minggu/hari.
 - Klik tanggal kosong → tambah kegiatan; klik kegiatan → edit.
 - Modal dialog untuk tambah, edit, dan hapus kegiatan.
 - Formik + Yup untuk state form dan validasi (judul wajib, waktu selesai setelah waktu mulai).

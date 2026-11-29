@@ -17,7 +17,6 @@ export default function HomePage() {
 							Jelajahi resep dari seluruh dunia, cari berdasarkan bahan, dan simpan favoritmu bersama catatan.
 						</p>
 						<div className="flex gap-2 justify-center">
-							{' '}
 							<Link to="/meals" className="btn btn-accent">
 								Cari Resep
 							</Link>

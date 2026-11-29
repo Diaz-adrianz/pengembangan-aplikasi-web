@@ -1,4 +1,4 @@
-# Meal Catalog (Pekan 8)
+# Resep Dahar (Pekan 8)
 
 Aplikasi katalog resep berbasis React yang mengambil data dari [TheMealDB](https://www.themealdb.com/api/json/v1/1). Tersedia hero, daftar kategori, pencarian meal dengan filter A–Z, sorting, pagination, daftar bahan, detail bahan, serta detail meal dengan instruksi dan video tutorial YouTube. Meal favorit beserta catatan disimpan di LocalStorage.
 
@@ -14,14 +14,14 @@ npm run build    # TypeScript + Vite
 
 ## Rute
 
-| Rute | Halaman |
-| --- | --- |
-| `/` | Beranda: hero dan kategori |
-| `/categories/:name` | Detail kategori dan daftar meal |
+| Rute                            | Halaman                                      |
+| ------------------------------- | -------------------------------------------- |
+| `/`                             | Beranda: hero dan kategori                   |
+| `/categories/:name`             | Detail kategori dan daftar meal              |
 | `/meals?q=&letter=&sort=&page=` | Pencarian, filter huruf, sorting, pagination |
-| `/ingredients` | Daftar bahan |
-| `/ingredients/:name` | Detail bahan dan daftar meal |
-| `/meals/:id` | Detail meal, bahan, instruksi, video YouTube |
+| `/ingredients`                  | Daftar bahan                                 |
+| `/ingredients/:name`            | Detail bahan dan daftar meal                 |
+| `/meals/:id`                    | Detail meal, bahan, instruksi, video YouTube |
 
 Rute bersarang di `AppLayout` memakai React Router dengan client-side routing. Navigasi anti-reload memakai `Link`/`NavLink`.
 
@@ -67,3 +67,4 @@ Kunci LocalStorage: `meal-catalog.favorites.v1`. Favorit disimpan sebagai `{ id,
 Docker image berisi build Vite + nginx dengan SPA fallback (`try_files $uri $uri/ /index.html`) agar rute dinamis tetap bisa dibuka langsung. Gateway nginx mem-proxy `/pekan8/` ke service `pekan8`.
 
 Diaz Adriansyah · 1247050083
+

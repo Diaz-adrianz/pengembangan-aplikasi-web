@@ -1,6 +1,6 @@
 import { parseISO } from 'date-fns';
-import { formatWaktu } from '../date';
-import { KATEGORI_LABEL, STATUS_LABEL, type Kategori, type Kegiatan } from '../types';
+import { formatWaktu } from '../utils/date';
+import { KATEGORI_LABEL, STATUS_LABEL, type Kategori, type Kegiatan } from '../utils/types';
 
 interface KegiatanListProps {
 	items: Kegiatan[];

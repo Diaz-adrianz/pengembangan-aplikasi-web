@@ -1,10 +1,10 @@
 import { addMinutes } from 'date-fns';
 import { useFormik } from 'formik';
 import { useEffect, useRef } from 'react';
-import { toDateTimeInput } from '../date';
-import type { Kategori, Kegiatan, KegiatanInput, StatusKegiatan } from '../types';
-import { KATEGORI, KATEGORI_LABEL, STATUS_LABEL } from '../types';
-import { kegiatanSchema } from '../validation';
+import { toDateTimeInput } from '../utils/date';
+import type { Kategori, Kegiatan, KegiatanInput, StatusKegiatan } from '../utils/types';
+import { KATEGORI, KATEGORI_LABEL, STATUS_LABEL } from '../utils/types';
+import { kegiatanSchema } from '../utils/validation';
 
 interface KegiatanModalProps {
 	initial: Kegiatan | null;
@@ -20,13 +20,7 @@ function FieldError({ message }: { message?: string }) {
 	return message ? <span className="mt-1 text-sm text-error">{message}</span> : null;
 }
 
-export default function KegiatanModal({
-	initial,
-	defaultStart,
-	onClose,
-	onSave,
-	onDelete,
-}: KegiatanModalProps) {
+export default function KegiatanModal({ initial, defaultStart, onClose, onSave, onDelete }: KegiatanModalProps) {
 	const dialogRef = useRef<HTMLDialogElement>(null);
 
 	useEffect(() => {
@@ -73,15 +67,9 @@ export default function KegiatanModal({
 		formik.touched[field] && formik.errors[field] ? 'input-error' : '';
 
 	return (
-		<dialog
-			ref={dialogRef}
-			className="modal modal-bottom sm:modal-middle"
-			onClose={onClose}
-		>
+		<dialog ref={dialogRef} className="modal modal-bottom sm:modal-middle" onClose={onClose}>
 			<div className="modal-box max-h-[85vh] max-w-2xl overflow-y-auto">
-				<h2 className="mb-4 text-xl font-bold">
-					{initial ? 'Edit Kegiatan' : 'Tambah Kegiatan'}
-				</h2>
+				<h2 className="mb-4 text-xl font-bold">{initial ? 'Edit Kegiatan' : 'Tambah Kegiatan'}</h2>
 				<form onSubmit={formik.handleSubmit} noValidate className="grid gap-3">
 					<label className="block">
 						<span className="label mb-1">Nama kegiatan</span>
@@ -148,35 +136,19 @@ export default function KegiatanModal({
 
 					<label className="block">
 						<span className="label mb-1">Keterangan</span>
-						<textarea
-							className="textarea w-full"
-							rows={3}
-							{...formik.getFieldProps('description')}
-						/>
+						<textarea className="textarea w-full" rows={3} {...formik.getFieldProps('description')} />
 					</label>
 
 					<div className="modal-action flex-wrap gap-2">
 						{initial && (
-							<button
-								type="button"
-								className="btn btn-error btn-outline mr-auto"
-								onClick={handleDelete}
-							>
+							<button type="button" className="btn btn-error btn-outline mr-auto" onClick={handleDelete}>
 								Hapus
 							</button>
 						)}
-						<button
-							type="button"
-							className="btn btn-ghost"
-							onClick={() => dialogRef.current?.close()}
-						>
+						<button type="button" className="btn btn-ghost" onClick={() => dialogRef.current?.close()}>
 							Batal
 						</button>
-						<button
-							type="submit"
-							className="btn btn-primary"
-							disabled={formik.isSubmitting}
-						>
+						<button type="submit" className="btn btn-primary" disabled={formik.isSubmitting}>
 							Simpan
 						</button>
 					</div>
@@ -188,3 +160,4 @@ export default function KegiatanModal({
 		</dialog>
 	);
 }
+

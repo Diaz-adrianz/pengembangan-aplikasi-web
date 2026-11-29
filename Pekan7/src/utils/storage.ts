@@ -53,3 +53,4 @@ export function loadKegiatan(): Kegiatan[] {
 export function saveKegiatan(items: Kegiatan[]): void {
 	localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
 }
+

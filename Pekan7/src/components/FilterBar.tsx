@@ -1,4 +1,4 @@
-import type { FilterStatus } from '../types';
+import type { FilterStatus } from '../utils/types';
 
 interface FilterBarProps {
 	query: string;
@@ -9,12 +9,7 @@ interface FilterBarProps {
 
 const STATUS: FilterStatus[] = ['semua', 'rencana', 'selesai'];
 
-export default function FilterBar({
-	query,
-	onQueryChange,
-	status,
-	onStatusChange,
-}: FilterBarProps) {
+export default function FilterBar({ query, onQueryChange, status, onStatusChange }: FilterBarProps) {
 	return (
 		<section className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
 			<input
@@ -41,3 +36,4 @@ export default function FilterBar({
 		</section>
 	);
 }
+

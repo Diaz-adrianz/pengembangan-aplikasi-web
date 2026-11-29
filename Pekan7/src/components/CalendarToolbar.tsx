@@ -1,5 +1,5 @@
 import type { ToolbarProps, View } from 'react-big-calendar';
-import type { CalendarEvent } from '../types';
+import type { CalendarEvent } from '../utils/types';
 
 const VIEWS: { value: View; label: string }[] = [
 	{ value: 'month', label: 'Bulan' },
@@ -7,12 +7,7 @@ const VIEWS: { value: View; label: string }[] = [
 	{ value: 'day', label: 'Hari' },
 ];
 
-export default function CalendarToolbar({
-	label,
-	view,
-	onNavigate,
-	onView,
-}: ToolbarProps<CalendarEvent>) {
+export default function CalendarToolbar({ label, view, onNavigate, onView }: ToolbarProps<CalendarEvent>) {
 	return (
 		<div className="mb-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
 			<div className="flex items-center gap-2">
@@ -25,11 +20,7 @@ export default function CalendarToolbar({
 					>
 						‹
 					</button>
-					<button
-						type="button"
-						className="btn btn-sm join-item"
-						onClick={() => onNavigate('TODAY')}
-					>
+					<button type="button" className="btn btn-sm join-item" onClick={() => onNavigate('TODAY')}>
 						Hari ini
 					</button>
 					<button
@@ -59,3 +50,4 @@ export default function CalendarToolbar({
 		</div>
 	);
 }
+

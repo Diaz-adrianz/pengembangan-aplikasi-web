@@ -7,14 +7,9 @@ import KegiatanCalendar from './components/KegiatanCalendar';
 import KegiatanList from './components/KegiatanList';
 import KegiatanModal from './components/KegiatanModal';
 import StatCard from './components/StatCard';
-import { formatHariIni } from './date';
-import { loadKegiatan, saveKegiatan } from './storage';
-import type {
-	CalendarEvent,
-	FilterStatus,
-	Kegiatan,
-	KegiatanInput,
-} from './types';
+import { formatHariIni } from './utils/date';
+import { loadKegiatan, saveKegiatan } from './utils/storage';
+import type { CalendarEvent, FilterStatus, Kegiatan, KegiatanInput } from './utils/types';
 
 const APP_NAME = 'MyKegiatan';
 const STUDENT_NAME = 'Diaz Adriansyah';
@@ -40,9 +35,7 @@ export default function App() {
 	const filtered = useMemo(() => {
 		const keyword = query.trim().toLowerCase();
 		return kegiatan.filter(
-			(item) =>
-				(status === 'semua' || item.status === status) &&
-				item.title.toLowerCase().includes(keyword),
+			(item) => (status === 'semua' || item.status === status) && item.title.toLowerCase().includes(keyword),
 		);
 	}, [kegiatan, query, status]);
 
@@ -58,10 +51,7 @@ export default function App() {
 		[filtered],
 	);
 
-	const sorted = useMemo(
-		() => [...filtered].sort((a, b) => a.start.localeCompare(b.start)),
-		[filtered],
-	);
+	const sorted = useMemo(() => [...filtered].sort((a, b) => a.start.localeCompare(b.start)), [filtered]);
 
 	function openCreate(start: Date = new Date()) {
 		setModal({ initial: null, defaultStart: start });
@@ -75,9 +65,7 @@ export default function App() {
 		const editing = modal?.initial;
 		setKegiatan((prev) =>
 			editing
-				? prev.map((item) =>
-						item.id === editing.id ? { ...item, ...value } : item,
-					)
+				? prev.map((item) => (item.id === editing.id ? { ...item, ...value } : item))
 				: [{ id: Date.now(), ...value }, ...prev],
 		);
 	}
@@ -93,12 +81,7 @@ export default function App() {
 
 	return (
 		<div className="min-h-svh bg-base-200">
-			<AppHeader
-				appName={APP_NAME}
-				studentName={STUDENT_NAME}
-				nim={NIM}
-				onNew={() => openCreate()}
-			/>
+			<AppHeader appName={APP_NAME} studentName={STUDENT_NAME} nim={NIM} onNew={() => openCreate()} />
 
 			<main className="mx-auto w-full max-w-7xl px-4 py-6">
 				<section className="mb-5 flex flex-wrap items-end justify-between gap-3">
@@ -124,12 +107,7 @@ export default function App() {
 					/>
 				</section>
 
-				<FilterBar
-					query={query}
-					onQueryChange={setQuery}
-					status={status}
-					onStatusChange={setStatus}
-				/>
+				<FilterBar query={query} onQueryChange={setQuery} status={status} onStatusChange={setStatus} />
 
 				<div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]">
 					<section className="rounded-box bg-base-100 p-3 shadow-sm sm:p-4">
@@ -153,8 +131,8 @@ export default function App() {
 
 			<footer className="footer footer-center bg-base-100 p-5 text-base-content/60">
 				<p>
-					{APP_NAME} · {STUDENT_NAME} ({NIM}) · Dibuat dengan React, daisyUI, Formik,
-					Yup, date-fns, dan react-big-calendar
+					{APP_NAME} · {STUDENT_NAME} ({NIM}) · Dibuat dengan React, daisyUI, Formik, Yup, date-fns, dan
+					react-big-calendar
 				</p>
 			</footer>
 
@@ -171,3 +149,4 @@ export default function App() {
 		</div>
 	);
 }
+

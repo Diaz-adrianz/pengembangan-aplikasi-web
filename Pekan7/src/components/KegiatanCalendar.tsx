@@ -1,6 +1,6 @@
 import { Calendar, type View } from 'react-big-calendar';
-import { localizer } from '../date';
-import type { CalendarEvent, Kategori, Kegiatan } from '../types';
+import { localizer } from '../utils/date';
+import type { CalendarEvent, Kategori, Kegiatan } from '../utils/types';
 import CalendarToolbar from './CalendarToolbar';
 
 interface KegiatanCalendarProps {
@@ -72,3 +72,4 @@ export default function KegiatanCalendar({
 		</div>
 	);
 }
+

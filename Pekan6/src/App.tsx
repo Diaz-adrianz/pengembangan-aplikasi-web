@@ -1,7 +1,8 @@
 import { differenceInCalendarDays, endOfDay, format, formatDistanceStrict, isAfter, parseISO } from 'date-fns';
 import { id as localeId } from 'date-fns/locale';
 import { useFormik } from 'formik';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { DayPicker } from 'react-day-picker';
 import { loadTasks, saveTasks } from './storage';
 import {
 	DEFAULT_STATUS,
@@ -48,6 +49,7 @@ function App() {
 	const [tasks, setTasks] = useState<Task[]>(loadTasks);
 	const [editingId, setEditingId] = useState<number | null>(null);
 	const [filter, setFilter] = useState<'semua' | TaskStatus>('semua');
+	const popoverRef = useRef<HTMLDivElement>(null);
 
 	const appName = import.meta.env.VITE_APP_NAME || 'Tugas Kuliah';
 	const appVersion = import.meta.env.VITE_APP_VERSION || '0.0.0';
@@ -89,6 +91,11 @@ function App() {
 	function resetForm() {
 		formik.resetForm();
 		setEditingId(null);
+	}
+
+	function handleSelectDate(date: Date | undefined) {
+		formik.setFieldValue('deadline', date ? format(date, 'yyyy-MM-dd') : '');
+		popoverRef.current?.hidePopover();
 	}
 
 	function handleEdit(task: Task) {
@@ -183,8 +190,43 @@ function App() {
 							</label>
 							<label className="block">
 								<span className="label mb-1">Tenggat</span>
-								<input type="date" className="input w-full" {...formik.getFieldProps('deadline')} />
+								<button
+									type="button"
+									popoverTarget="rdp-popover"
+									className="input w-full text-left"
+									style={{ anchorName: '--rdp' } as CSSProperties}
+								>
+									{formik.values.deadline
+										? formatDeadline(formik.values.deadline)
+										: 'Pilih tenggat'}
+								</button>
 							</label>
+							<div
+								popover="auto"
+								id="rdp-popover"
+								ref={popoverRef}
+								className="dropdown"
+								style={{ positionAnchor: '--rdp' } as CSSProperties}
+							>
+								<DayPicker
+									className="react-day-picker"
+									mode="single"
+									selected={
+										formik.values.deadline ? parseISO(formik.values.deadline) : undefined
+									}
+									onSelect={handleSelectDate}
+									locale={localeId}
+								/>
+								{formik.values.deadline && (
+									<button
+										type="button"
+										className="btn btn-ghost btn-sm m-2"
+										onClick={() => handleSelectDate(undefined)}
+									>
+										Hapus tenggat
+									</button>
+								)}
+							</div>
 							<div className="sm:col-span-2 flex gap-2">
 								<button type="submit" className="btn btn-primary" disabled={formik.isSubmitting}>
 									{editingId === null ? 'Tambah' : 'Simpan Perubahan'}
@@ -307,7 +349,8 @@ function App() {
 								<p>
 									Tanggal diformat dengan <code>date-fns</code> memakai locale <code>id</code>, misalnya hari ini:{' '}
 									{today}. Sisa waktu tenggat memakai <code>formatDistanceStrict</code> dengan akhiran &quot;lagi&quot;
-									atau &quot;yang lalu&quot;.
+									atau &quot;yang lalu&quot;. Pemilihan tenggat memakai <code>react-day-picker</code> bergaya
+									daisyUI dengan locale <code>id</code>.
 								</p>
 								<p>
 									Versi mengikuti semantic versioning <code>major.minor.patch</code>. Tanda <code>^</code> mengizinkan

@@ -44,7 +44,7 @@ src/
 
 | Kategori          | Contoh                        | Kapan dipakai              |
 | ----------------- | ----------------------------- | -------------------------- |
-| `dependencies`    | `react`, `react-dom`, `formik`, `yup`, `date-fns` | ikut dikirim ke produksi   |
+| `dependencies`    | `react`, `react-dom`, `formik`, `yup`, `date-fns`, `react-day-picker` | ikut dikirim ke produksi   |
 | `devDependencies` | `vite`, `typescript`, `eslint`| hanya saat pengembangan    |
 
 Versi memakai **semantic versioning** `major.minor.patch`:
@@ -82,6 +82,8 @@ format(new Date(), 'EEEE, d MMMM yyyy', { locale: id }) // Minggu, 29 November 2
 ```
 
 Tenggat pada kartu tugas juga menampilkan sisa waktu relatif memakai `formatDistanceStrict`, misalnya **"3 hari lagi"** atau **"2 jam lagi"**. Tenggat dihitung sampai akhir hari, dan tugas selesai tidak menampilkan hitungan ini.
+
+Input tenggat memakai **react-day-picker** (`DayPicker`) dengan class `react-day-picker` dari daisyUI, dibuka lewat popover, dan memakai locale `id` agar nama bulan serta hari berbahasa Indonesia.
 
 ## TypeScript
 

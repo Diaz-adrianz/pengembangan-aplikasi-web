@@ -17,6 +17,17 @@ import { taskSchema } from './validation';
 
 const EMPTY_FORM: TaskInput = { title: '', course: '', deadline: '' };
 
+const COURSES = [
+	'Manajemen Proyek Perangkat Lunak',
+	'Manajemen Basis Data',
+	'Intelegensia Buatan',
+	'Interaksi Manusia dan Komputer',
+	'Jaringan Komputer',
+	'Pemrosesan Bahasa Alami',
+	'Pengembangan Aplikasi Mobile',
+	'Pengembangan Aplikasi Web',
+] as const;
+
 const formatDeadline = (value: string): string =>
 	value ? format(new Date(`${value}T00:00:00`), 'd MMMM yyyy', { locale: localeId }) : 'Tanpa tenggat';
 
@@ -157,7 +168,18 @@ function App() {
 							</label>
 							<label className="block">
 								<span className="label mb-1">Mata kuliah</span>
-								<input className="input w-full" placeholder="Contoh: Basis Data" {...formik.getFieldProps('course')} />
+								<select className="select w-full" {...formik.getFieldProps('course')}>
+									<option value="">Tanpa mata kuliah</option>
+									{formik.values.course &&
+										!(COURSES as readonly string[]).includes(formik.values.course) && (
+											<option value={formik.values.course}>{formik.values.course}</option>
+										)}
+									{COURSES.map((course) => (
+										<option key={course} value={course}>
+											{course}
+										</option>
+									))}
+								</select>
 							</label>
 							<label className="block">
 								<span className="label mb-1">Tenggat</span>

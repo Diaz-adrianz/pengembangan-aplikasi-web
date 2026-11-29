@@ -122,9 +122,11 @@ export default function App() {
 						/>
 					</section>
 
-					<aside>
-						<h2 className="mb-3 text-lg font-bold">Agenda</h2>
-						<KegiatanList items={sorted} onEdit={openEdit} onFocus={handleFocus} />
+					<aside className="flex h-120 flex-col gap-3 sm:h-136">
+						<h2 className="text-lg font-bold">Agenda</h2>
+						<div className="min-h-0 flex-1 overflow-y-auto pr-1">
+							<KegiatanList items={sorted} onEdit={openEdit} onFocus={handleFocus} />
+						</div>
 					</aside>
 				</div>
 			</main>

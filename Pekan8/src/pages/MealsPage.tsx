@@ -14,6 +14,7 @@ export default function MealsPage() {
 	const [params, setParams] = useSearchParams();
 	const query = params.get('q') ?? '';
 	const letter = params.get('letter') ?? '';
+	const sort = params.get('sort') === 'desc' ? 'desc' : 'asc';
 	const page = Math.max(1, Number(params.get('page')) || 1);
 	const debouncedQuery = useDebouncedValue(query, 300);
 
@@ -36,7 +37,9 @@ export default function MealsPage() {
 	);
 
 	const needle = debouncedQuery.trim().toLowerCase();
-	const filtered = (data ?? []).filter((meal) => meal.strMeal.toLowerCase().includes(needle));
+	const filtered = (data ?? [])
+		.filter((meal) => meal.strMeal.toLowerCase().includes(needle))
+		.sort((a, b) => a.strMeal.localeCompare(b.strMeal, 'id') * (sort === 'desc' ? -1 : 1));
 	const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
 	const currentPage = Math.min(page, pageCount);
 	const visible = filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
@@ -45,7 +48,7 @@ export default function MealsPage() {
 		<div>
 			<PageHeader
 				title="Cari Resep"
-				subtitle="Cari resep, filter huruf awal, dan halaman."
+				subtitle="Cari resep, filter huruf awal, urutkan, dan halaman."
 				action={
 					<button type="button" className="btn btn-sm" onClick={reload}>
 						Muat ulang
@@ -56,8 +59,10 @@ export default function MealsPage() {
 				<SearchControls
 					query={query}
 					letter={letter}
+					sort={sort}
 					onQueryChange={(value) => update('q', value)}
 					onLetterChange={(value) => update('letter', value)}
+					onSortChange={(value) => update('sort', value)}
 				/>
 			</div>
 

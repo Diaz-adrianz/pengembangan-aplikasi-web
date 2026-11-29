@@ -35,3 +35,12 @@ export interface MealDetail {
 }
 
 export type RawMeal = Record<string, string | null>
+
+export interface FavoriteEntry {
+  id: string
+  meal: MealStub
+  note: string
+  addedAt: string
+}
+
+export type Favorites = Record<string, FavoriteEntry>

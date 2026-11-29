@@ -12,6 +12,7 @@ services:
     depends_on:
       - pekan6
       - pekan7
+      - pekan8
     networks: [internal]
     restart: unless-stopped
 
@@ -22,6 +23,11 @@ services:
 
   pekan7:
     build: ./Pekan7
+    networks: [internal]
+    restart: unless-stopped
+
+  pekan8:
+    build: ./Pekan8
     networks: [internal]
     restart: unless-stopped
 

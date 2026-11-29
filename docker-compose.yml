@@ -11,11 +11,17 @@ services:
       - ./Pekan2:/usr/share/nginx/html/pekan2:ro
     depends_on:
       - pekan6
+      - pekan7
     networks: [internal]
     restart: unless-stopped
 
   pekan6:
     build: ./Pekan6
+    networks: [internal]
+    restart: unless-stopped
+
+  pekan7:
+    build: ./Pekan7
     networks: [internal]
     restart: unless-stopped
 

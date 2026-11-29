@@ -1,122 +1,173 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { parseISO } from 'date-fns';
+import { useEffect, useMemo, useState } from 'react';
+import type { View } from 'react-big-calendar';
+import AppHeader from './components/AppHeader';
+import FilterBar from './components/FilterBar';
+import KegiatanCalendar from './components/KegiatanCalendar';
+import KegiatanList from './components/KegiatanList';
+import KegiatanModal from './components/KegiatanModal';
+import StatCard from './components/StatCard';
+import { formatHariIni } from './date';
+import { loadKegiatan, saveKegiatan } from './storage';
+import type {
+	CalendarEvent,
+	FilterStatus,
+	Kegiatan,
+	KegiatanInput,
+} from './types';
 
-function App() {
-  const [count, setCount] = useState(0)
+const APP_NAME = 'MyKegiatan';
+const STUDENT_NAME = 'Diaz Adriansyah';
+const NIM = '1247050083';
 
-  return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
-
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+interface ModalState {
+	initial: Kegiatan | null;
+	defaultStart: Date;
 }
 
-export default App
+export default function App() {
+	const [kegiatan, setKegiatan] = useState<Kegiatan[]>(loadKegiatan);
+	const [date, setDate] = useState<Date>(new Date());
+	const [view, setView] = useState<View>('month');
+	const [query, setQuery] = useState('');
+	const [status, setStatus] = useState<FilterStatus>('semua');
+	const [modal, setModal] = useState<ModalState | null>(null);
+
+	useEffect(() => {
+		saveKegiatan(kegiatan);
+	}, [kegiatan]);
+
+	const filtered = useMemo(() => {
+		const keyword = query.trim().toLowerCase();
+		return kegiatan.filter(
+			(item) =>
+				(status === 'semua' || item.status === status) &&
+				item.title.toLowerCase().includes(keyword),
+		);
+	}, [kegiatan, query, status]);
+
+	const events = useMemo<CalendarEvent[]>(
+		() =>
+			filtered.map((item) => ({
+				id: item.id,
+				title: item.title,
+				start: parseISO(item.start),
+				end: parseISO(item.end),
+				resource: item,
+			})),
+		[filtered],
+	);
+
+	const sorted = useMemo(
+		() => [...filtered].sort((a, b) => a.start.localeCompare(b.start)),
+		[filtered],
+	);
+
+	function openCreate(start: Date = new Date()) {
+		setModal({ initial: null, defaultStart: start });
+	}
+
+	function openEdit(item: Kegiatan) {
+		setModal({ initial: item, defaultStart: parseISO(item.start) });
+	}
+
+	function handleSave(value: KegiatanInput) {
+		const editing = modal?.initial;
+		setKegiatan((prev) =>
+			editing
+				? prev.map((item) =>
+						item.id === editing.id ? { ...item, ...value } : item,
+					)
+				: [{ id: Date.now(), ...value }, ...prev],
+		);
+	}
+
+	function handleDelete(id: number) {
+		setKegiatan((prev) => prev.filter((item) => item.id !== id));
+	}
+
+	function handleFocus(target: Date) {
+		setDate(target);
+		setView('day');
+	}
+
+	return (
+		<div className="min-h-svh bg-base-200">
+			<AppHeader
+				appName={APP_NAME}
+				studentName={STUDENT_NAME}
+				nim={NIM}
+				onNew={() => openCreate()}
+			/>
+
+			<main className="mx-auto w-full max-w-7xl px-4 py-6">
+				<section className="mb-5 flex flex-wrap items-end justify-between gap-3">
+					<div>
+						<h1 className="text-3xl font-bold">Daftar Kegiatan</h1>
+						<p className="text-sm text-base-content/60">
+							{formatHariIni(new Date())} · Kelola jadwal dalam satu tampilan kalender.
+						</p>
+					</div>
+				</section>
+
+				<section className="mb-5 grid grid-cols-3 gap-3">
+					<StatCard label="Semua" value={kegiatan.length} tone="primary" />
+					<StatCard
+						label="Rencana"
+						value={kegiatan.filter((item) => item.status === 'rencana').length}
+						tone="warning"
+					/>
+					<StatCard
+						label="Selesai"
+						value={kegiatan.filter((item) => item.status === 'selesai').length}
+						tone="success"
+					/>
+				</section>
+
+				<FilterBar
+					query={query}
+					onQueryChange={setQuery}
+					status={status}
+					onStatusChange={setStatus}
+				/>
+
+				<div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]">
+					<section className="rounded-box bg-base-100 p-3 shadow-sm sm:p-4">
+						<KegiatanCalendar
+							events={events}
+							date={date}
+							view={view}
+							onDateChange={setDate}
+							onViewChange={setView}
+							onSelectEvent={openEdit}
+							onSelectSlot={openCreate}
+						/>
+					</section>
+
+					<aside>
+						<h2 className="mb-3 text-lg font-bold">Agenda</h2>
+						<KegiatanList items={sorted} onEdit={openEdit} onFocus={handleFocus} />
+					</aside>
+				</div>
+			</main>
+
+			<footer className="footer footer-center bg-base-100 p-5 text-base-content/60">
+				<p>
+					{APP_NAME} · {STUDENT_NAME} ({NIM}) · Dibuat dengan React, daisyUI, Formik,
+					Yup, date-fns, dan react-big-calendar
+				</p>
+			</footer>
+
+			{modal && (
+				<KegiatanModal
+					key={modal.initial?.id ?? 'baru'}
+					initial={modal.initial}
+					defaultStart={modal.defaultStart}
+					onClose={() => setModal(null)}
+					onSave={handleSave}
+					onDelete={handleDelete}
+				/>
+			)}
+		</div>
+	);
+}

@@ -1,75 +1,61 @@
-# React + TypeScript + Vite
+# MyKegiatan — Pekan 7
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Aplikasi daftar kegiatan berbasis React dengan tampilan kalender ala Google Calendar. Satu route, tanpa router. CRUD kegiatan lewat modal dialog.
 
-Currently, two official plugins are available:
+Nama: Diaz Adriansyah · NIM: 1247050083
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Fitur
 
-## React Compiler
+- Kalender bulan/minggu/hari (`react-big-calendar`) dengan localizer bahasa Indonesia (`date-fns`).
+- Klik tanggal kosong → tambah kegiatan; klik kegiatan → edit.
+- Modal dialog untuk tambah, edit, dan hapus kegiatan.
+- Formik + Yup untuk state form dan validasi (judul wajib, waktu selesai setelah waktu mulai).
+- Pencarian judul dan filter status (semua / rencana / selesai).
+- Daftar agenda di samping kalender, klik "Lihat di kalender" untuk melompat ke tanggal.
+- Statistik kegiatan.
+- Data disimpan di localStorage (`mykegiatan.events`).
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Menjalankan
 
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```bash
+npm install
+npm run dev
+npm run build
+npm run preview
+npm run lint
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+Ditempatkan di sub-path `/pekan7/` (lihat `vite.config.ts`).
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## Komponen
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+| File                                  | Peran                                                                |
+| ------------------------------------- | -------------------------------------------------------------------- |
+| `src/App.tsx`                         | Parent: state kegiatan, filter, view kalender, modal; event handling |
+| `src/components/AppHeader.tsx`        | Navigasi, nama aplikasi, identitas mahasiswa, tombol tambah          |
+| `src/components/StatCard.tsx`         | Kartu statistik reusable (props `label`, `value`, `tone`)            |
+| `src/components/FilterBar.tsx`        | Input pencarian dan tab filter status                                |
+| `src/components/CalendarToolbar.tsx`  | Toolbar kalender: prev/today/next dan pilihan view                   |
+| `src/components/KegiatanCalendar.tsx` | Membungkus `Calendar`, memetakan data ke event                       |
+| `src/components/KegiatanList.tsx`     | List rendering agenda (`.map()` + `key`)                             |
+| `src/components/KegiatanModal.tsx`    | Dialog CRUD berisi form Formik + Yup                                 |
 
-```
+## Konsep React
+
+- **Components**: UI dipecah jadi 7 komponen di `src/components/`.
+- **Props**: `App` mengirim data dan callback ke child, mis. `events`, `onSelectEvent`, `onSave`.
+- **State (`useState`)**: daftar kegiatan, tanggal, view, query, filter, dan modal.
+- **Event Handling**: klik tombol, input search, klik slot/event kalender, submit form.
+- **Conditional Rendering**: empty state agenda, tombol hapus hanya saat edit, badge status.
+- **List Rendering**: agenda dan opsi kategori dirender dengan `map()` dan `key`.
+
+## Penjelasan singkat
+
+`App` menyimpan satu sumber data (`Kegiatan[]`) dan mewariskannya ke kalender serta daftar agenda. Perubahan apa pun (tambah/edit/hapus) dilakukan lewat modal lalu memperbarui state, yang otomatis tersimpan ke localStorage lewat `useEffect`. Komponen turunan hanya menerima props dan memanggil callback, sehingga reusable dan mudah diuji.
+
+Styling memakai daisyUI + Tailwind. Kalender memakai CSS `react-big-calendar` yang di-override memakai token warna daisyUI.
+
+## Publikasi
+
+Build statis di `dist/` dengan `base: '/pekan7/'`. Service `pekan7` di `docker-compose.yml` disajikan nginx dan diproxy di `/pekan7/`; tautan tersedia di website pribadi (`/pekan7/`).
+
